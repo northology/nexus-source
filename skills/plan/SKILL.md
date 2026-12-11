@@ -2,6 +2,7 @@
 name: plan
 description: Start or continue a nexus build and run its planning through Superpowers, with the cockpit, guardrails and gates wired in. The user starts it as /nexus:plan <build> [phase].
 disable-model-invocation: true
+background: false
 argument-hint: <build> [phase] [what it is for]; names start with a letter and are lowercase letters and numbers joined by hyphens, e.g. relay-rebuild, phase-2
 allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/bin/nexus.mjs" *)
 ---

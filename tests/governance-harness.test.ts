@@ -36,13 +36,13 @@ describe('the Repo view under each harness', () => {
     expect(inv.setting).toBeNull();
     expect(inv.items.find((i) => slash(i.location).endsWith('pkg/AGENTS.md'))?.conditional).toMatch(/Codex/);
   });
-  it('under Antigravity lists its own global AGENTS.md, and says it skips subfolders', () => {
+  it('under Antigravity lists its own global AGENTS.md, and notes subfolder loading from CWD', () => {
     const s = setUp();
     const inv = governanceInventory(s.root, s.env, { subfolders: s.subfolders, harness: 'antigravity' });
     const files = instructionFiles(inv);
     expect(files.some((f) => f.endsWith('.gemini/AGENTS.md'))).toBe(true);
     expect(files.some((f) => /CLAUDE\.md|\.codex\//.test(f))).toBe(false);
-    expect(inv.items.find((i) => slash(i.location).endsWith('pkg/AGENTS.md'))?.conditional).toMatch(/Antigravity doesn't load/);
+    expect(inv.items.find((i) => slash(i.location).endsWith('pkg/AGENTS.md'))?.conditional).toMatch(/loads when Antigravity starts in pkg\/ or below/);
     expect(inv.setting).toBeNull();
     expect(inv.problems).toEqual([]);
   });

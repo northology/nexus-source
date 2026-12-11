@@ -25,6 +25,16 @@ describe('the Antigravity adapter', () => {
   it('maps run_command to the shell the agent writes for this platform', () => {
     expect(agy.toGuardInputs(fixture('run-command'))).toEqual([{ cwd: 'C:/work/repo', tool_name: SHELL, tool_input: { command: 'echo hi > d.txt' } }]);
   });
+  it('prefers cwd over workspacePaths[0] when present, falling back to workspacePaths[0]', () => {
+    const withCwd = { cwd: 'C:/work/repo/sub', workspacePaths: ['C:/work/repo'], toolCall: { name: 'run_command', args: { CommandLine: 'echo hi > CLAUDE.md' } } };
+    expect(agy.toGuardInputs(withCwd)).toEqual([{ cwd: 'C:/work/repo/sub', tool_name: SHELL, tool_input: { command: 'echo hi > CLAUDE.md' } }]);
+    expect(agy.toHookInput({ invocationNum: 0, cwd: 'C:/work/repo/sub', workspacePaths: ['C:/work/repo'] })).toEqual({ cwd: 'C:/work/repo/sub' });
+    expect(agy.toHookInput({ invocationNum: 0, cwd: '', workspacePaths: ['C:/work/repo'] })).toEqual({ cwd: 'C:/work/repo' });
+  });
+  it('foldersFromText reads cwd as well as workspacePaths from broken JSON', () => {
+    expect(agy.foldersFromText?.('{"cwd":"C:/work/repo/sub","toolCall":')).toEqual(['C:/work/repo/sub']);
+    expect(agy.foldersFromText?.('{"cwd":"C:/work/repo","workspacePaths":["C:/work/repo","C:/other"]')).toEqual(['C:/work/repo', 'C:/other']);
+  });
   it('allows unknown tools and malformed input silently', () => {
     expect(agy.toGuardInputs({ workspacePaths: ['/w'], toolCall: { name: 'read_file', args: { Path: '/w/CLAUDE.md' } } })).toEqual([]);
     expect(agy.toGuardInputs({ toolCall: { name: 'write_file', args: {} } })).toEqual([]);

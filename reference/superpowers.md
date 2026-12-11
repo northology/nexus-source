@@ -54,8 +54,8 @@ rewrapped. 6.4.1 support goes once nothing still runs it.
   an answers route through `curl`, `wget`, `Invoke-WebRequest`, `Invoke-RestMethod` or `fetch` while a build is
   active. A `git fetch` command isn't read as an HTTP client; any other `fetch` is. A script or another client gets
   through. The skills tell the agent never to answer a gate itself.
-- **MCP tools that write files aren't covered.** The guard runs on Write, Edit, MultiEdit, NotebookEdit, Bash and
-  PowerShell.
+- **MCP tools that write files aren't covered.** The guard runs on Write, Edit, MultiEdit, NotebookEdit, Bash,
+  PowerShell and Monitor.
 - **Paths are matched as strings** after normalization (drive letters, drive-relative `E:file`, `/e/`,
   `/cygdrive/e/` and `/mnt/e/` forms, `\\?\` prefixes, admin shares of this machine, nested quotes, trailing dots
   and spaces, `..` segments). `/w/repo` is checked both as drive W and as a folder on the current drive. Case is

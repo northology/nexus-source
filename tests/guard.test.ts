@@ -30,6 +30,7 @@ describe('the wall during a build', () => {
     ['memory', 'Write', { file_path: join(HOME, '.claude', 'projects', 'some-project', 'memory', 'MEMORY.md') }],
     ['Bash redirect', 'Bash', { command: 'echo x >> CLAUDE.md' }],
     ['PowerShell Set-Content', 'PowerShell', { command: "Set-Content -Path AGENTS.md -Value 'x'" }],
+    ['Monitor redirect', 'Monitor', { command: 'echo x >> CLAUDE.md' }],
     ['the repo config', 'Write', { file_path: join(root, '.nexus', 'config.json') }],
   ])('blocks %s', (_label, tool, input) => {
     const out = guard(root, tool, input);
@@ -81,6 +82,7 @@ describe('the wall during a build', () => {
     ['ordinary source', 'Write', { file_path: join(root, 'src', 'app.ts') }],
     ['a gate request', 'Write', { file_path: join(root, '.build', B, 'gates', 'look.json') }],
     ['reading a rule into another file', 'Bash', { command: 'cat CLAUDE.md > notes.txt' }],
+    ['a read-only Monitor watch', 'Monitor', { command: 'tail -f app.log' }],
     ['a tool that does not write', 'Read', { file_path: 'CLAUDE.md' }],
   ])('allows %s', (_label, tool, input) => {
     expect(guard(root, tool, input)).toBe('');
@@ -346,7 +348,7 @@ describe('registration', () => {
       hooks: { PreToolUse: { matcher: string; hooks: { type: string; command: string; args: string[]; timeout: number }[] }[] };
     };
     const entry = config.hooks.PreToolUse[0];
-    expect(entry?.matcher).toBe('Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell');
+    expect(entry?.matcher).toBe('Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Monitor');
     expect(entry?.hooks[0]).toMatchObject({ type: 'command', command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/bin/guard.mjs'] });
     expect(entry?.hooks[0]?.timeout).toBeLessThanOrEqual(10);
   });

@@ -209,6 +209,8 @@ describe('the doctor in each harness', () => {
     expect(wallStrength('codex')).toMatch(/trust/);
     // The Codex spike: exit 2 didn't block on codex-cli 0.162.0, so the line names every failure that lets a write through.
     expect(wallStrength('codex')).toMatch(/exit code, a timeout or unreadable output.*codex-cli 0\.162\.0/);
+    // From agy 1.5.25, failing PreToolUse hooks fail open, so nexus relies on explicit deny (exit 0).
+    expect(wallStrength('antigravity')).toMatch(/fails open.*agy 1\.5\.25\+.*explicit deny/);
   });
 });
 

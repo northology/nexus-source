@@ -2,6 +2,25 @@
 
 nexus follows semantic versioning. In the source repo, the design behind each change is in `design/`, by date.
 
+## 1.4.8 (2026-12-11)
+
+Harness freshen-up against Antigravity 1.5.29 and Claude Code 2.1.346 (Superpowers stays at 7.0.2, 18/18 anchors).
+Gates, answers and the build files are unchanged.
+
+- **Antigravity hook `cwd` (`agy 1.5.4+`):** the Antigravity adapter now reads `cwd` first (falling back to
+  `workspacePaths[0]`), and the broken-JSON fallback scans `"cwd"` as well, so relative paths in `run_command` resolve
+  against the agent's working directory in multi-root or subfolder sessions.
+- **Antigravity fail-open wording (`agy 1.5.25+`):** `nexus doctor guard`, `README.md` and `INSTALL.md` reflect that
+  failing `PreToolUse` hooks now fail open in Antigravity, so nexus relies on an explicit `deny` (exit 0).
+- **Antigravity rules cap and subfolder note:** `nexus docs generate` warns when a generated `.agents/rules/nexus-*.md`
+  file passes Antigravity's 24,000-byte per-file cap, and the Repo view notes that subfolder `AGENTS.md` files load
+  when Antigravity starts in that folder or below.
+- **Claude Code `Monitor` tool (`2.1.314+`):** the wall's `PreToolUse` matcher and shell guard now cover `Monitor`
+  commands alongside `Bash` and `PowerShell`.
+- **Foreground interactive skills (`2.1.337+`):** `/nexus:plan`, `/nexus:init` and `/nexus:decommission` declare
+  `background: false` in Claude Code frontmatter (stripped for Codex and Antigravity) so Desktop and Remote Control
+  keep them in the foreground.
+
 ## 1.4.7 (2026-11-25)
 
 A routine review of the docs vault against the code. It reports and changes nothing. Gates, answers and the build

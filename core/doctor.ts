@@ -132,7 +132,7 @@ export function wallStrength(harness: Harness): string {
     return `Harness: ${name}. The wall is a PreToolUse hook, which Codex calls a guardrail, not an enforcement boundary: until you trust nexus's hooks in /hooks it doesn't run and writes go through. When the hook fails (an error, any exit code, a timeout or unreadable output) the tool call continues, so writes go through then too (codex-cli 0.162.0); nexus refuses only with an explicit deny, the one answer Codex holds to.`;
   }
   if (harness === 'antigravity') {
-    return `Harness: ${name}. The wall is a PreToolUse hook. Antigravity's docs say a failing hook is ignored, so writes go through; on agy 1.4.12 a failing hook blocked the write instead, so nexus answers with an explicit deny and relies on neither. If the plugin's hooks don't load, writes go through.`;
+    return `Harness: ${name}. The wall is a PreToolUse hook. When the hook fails (an error, non-zero exit, timeout or unreadable output), Antigravity fails open and writes go through (agy 1.5.25+); nexus refuses only with an explicit deny (exit 0). If the plugin's hooks don't load, writes go through.`;
   }
   return `Harness: ${name}. The wall is a PreToolUse hook; while a build is in progress, a hook that can't run refuses the write.`;
 }

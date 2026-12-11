@@ -16,7 +16,7 @@ import type { Found, InventoryEnv, InventoryProblem } from './types.ts';
 
 export const AGENTS_MD_NOTES = {
   codex: (folder: string): string => `loads when Codex starts in ${folder}/ or below`,
-  antigravity: "Antigravity doesn't load files below the workspace",
+  antigravity: (folder: string): string => `loads when Antigravity starts in ${folder}/ or below`,
   noTrigger: 'Antigravity drops a rule without a trigger it knows',
 } as const;
 
@@ -91,7 +91,7 @@ export function agentsMdItems(root: string, env: InventoryEnv, harness: Exclude<
   for (const f of subfolders) {
     if (f.kind !== 'instructions' || basename(f.file) !== 'AGENTS.md' || f.folder === undefined) continue;
     const folder = f.folder.slice(root.length).replace(/^[\\/]+/, '').replace(/\\/g, '/');
-    found.push({ ...f, conditional: harness === 'codex' ? AGENTS_MD_NOTES.codex(folder) : AGENTS_MD_NOTES.antigravity });
+    found.push({ ...f, conditional: harness === 'codex' ? AGENTS_MD_NOTES.codex(folder) : AGENTS_MD_NOTES.antigravity(folder) });
   }
   return found;
 }

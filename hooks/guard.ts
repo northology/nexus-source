@@ -15,7 +15,7 @@ export interface GuardInput { tool_name?: unknown; tool_input?: unknown; cwd?: u
 export interface GuardOptions { home: string; win: boolean; now: Date; fold?: boolean; hostname?: string; env?: Record<string, string | undefined> }
 
 const FILE_FIELDS: Record<string, string> = { Write: 'file_path', Edit: 'file_path', MultiEdit: 'file_path', NotebookEdit: 'notebook_path' };
-const SHELL_TOOLS = new Set(['Bash', 'PowerShell']);
+const SHELL_TOOLS = new Set(['Bash', 'PowerShell', 'Monitor']);
 
 /** A build's gate answers: walled while its build folder exists, active or finished, so only the cockpit answers. */
 const GATE_ANSWERS = DEFAULT_TARGETS.filter((t) => t.kind === 'answers' && t.pattern.startsWith(`${BUILD_DIR}/`));
@@ -445,8 +445,8 @@ export function runGuard(input: GuardInput, opts: GuardOptions): string {
     delete env['OLDPWD'];
     const fold = opts.fold ?? (opts.win || process.platform === 'darwin');
     const ctx: PathContext = { cwd: input.cwd, home: opts.home, win: opts.win, fold, hostname: opts.hostname ?? hostname() };
-    // Bash's * passes over dot names; PowerShell's matches them, and so does anything that may run PowerShell.
-    const dots = tool !== 'Bash' || /\b(?:pwsh|powershell)\b/i.test(typeof command === 'string' ? command : '');
+    // Bash's * (and Monitor's shell) passes over dot names; PowerShell's matches them, and so does anything that may run PowerShell.
+    const dots = (tool !== 'Bash' && tool !== 'Monitor') || /\b(?:pwsh|powershell)\b/i.test(typeof command === 'string' ? command : '');
     // A copy is judged by where its files land, so the shell reading asks the disk what is a folder and what is in it.
     const cwdRoot = findBuildRoot(input.cwd);
     const globs = globsFor(ctx, dots, [cwdRoot, findReviewsRoot(input.cwd)]);

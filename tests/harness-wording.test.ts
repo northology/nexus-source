@@ -63,6 +63,7 @@ describe('rewriteSkill', () => {
         expect(body, s).not.toMatch(/CLAUDE(\.local)?\.md|\.claude\/|`\/context`|--raised-by claude|Workflow tool/);
       }
       expect(rewriteSkill(PLAN, h)).toContain('--raised-by agent');
+      expect(rewriteSkill(PLAN, h)).not.toContain('background: false');
     });
   }
   it('under Antigravity names Superpowers skills as Antigravity lists them, unprefixed', () => {

@@ -28,6 +28,7 @@ const SHARED: [string, string][] = [
   ['(not output styles or\n   hook context; `/context` shows what this session loaded)', '(not hook context)'],
   ['(a memory, or a CLAUDE.md or rules file', '(a memory, or an AGENTS.md or rules file'],
   ['--raised-by claude`', '--raised-by agent`'],
+  ['background: false\n', ''],
   ['> - When offering execution approaches, also offer a Workflow (the Workflow tool), used only if the user asks for it.\n', ''],
 ];
 const own = (offer: string, extra: [string, string][]): [string, string][] => SHARED.map(([from, to]): [string, string] => [from, from === OFFER ? offer : to]).concat(extra);

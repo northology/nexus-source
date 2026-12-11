@@ -1,6 +1,6 @@
-// Antigravity's hooks (agy 1.4.12, spiked 2026-11-02; see tests/fixtures/harness/antigravity/): PreToolUse gets
-// { toolCall: { name, args }, workspacePaths, … } and answers { decision, reason }; PreInvocation runs before every
-// model call, with invocationNum 0 on a prompt's first.
+// Antigravity's hooks (spiked on agy 1.4.12, refreshed for 1.5.29; see tests/fixtures/harness/antigravity/): PreToolUse
+// gets { toolCall: { name, args }, cwd, workspacePaths, … } and answers { decision, reason }; PreInvocation runs before
+// every model call, with invocationNum 0 on a prompt's first. From agy 1.5.25, failing hooks fail open.
 import type { GuardInput } from '../guard.ts';
 import type { HarnessAdapter } from './types.ts';
 
@@ -15,8 +15,10 @@ const WRITE_TOOLS: Record<string, 'Write' | 'Edit'> = {
   multi_replace_file_content: 'Edit',
 };
 
-/** The workspace the session runs in: the first of workspacePaths. */
+/** The folder the session runs in: `cwd` (added in agy 1.5.4) when set, else the first of workspacePaths. */
 function workspace(raw: Record<string, unknown>): string | undefined {
+  const cwd = raw['cwd'];
+  if (typeof cwd === 'string' && cwd) return cwd;
   const paths = raw['workspacePaths'];
   return Array.isArray(paths) && typeof paths[0] === 'string' ? paths[0] : undefined;
 }
@@ -52,19 +54,21 @@ export const antigravityAdapter: HarnessAdapter = {
     }
     return [];
   },
-  // Hooks run from the plugin's folder, so the process folder says nothing about the workspace: read any
+  // Hooks run from the plugin's folder, so the process folder says nothing about the workspace: read any cwd or
   // workspacePaths the broken input still holds, and refuse when there are none.
   foldersFromText(raw) {
     const found: string[] = [];
-    for (const list of raw.matchAll(/"workspacePaths"\s*:\s*\[([^\]]*)/g)) {
-      for (const item of (list[1] ?? '').matchAll(/"((?:[^"\\]|\\.)*)"/g)) {
-        try {
-          const path = JSON.parse(`"${item[1] ?? ''}"`) as string;
-          if (path) found.push(path);
-        } catch {
-          // a mangled escape: that path can't be read
-        }
+    const push = (quoted: string | undefined) => {
+      try {
+        const path = JSON.parse(`"${quoted ?? ''}"`) as string;
+        if (path && !found.includes(path)) found.push(path);
+      } catch {
+        // a mangled escape: that path can't be read
       }
+    };
+    for (const m of raw.matchAll(/"cwd"\s*:\s*"((?:[^"\\]|\\.)*)"/g)) push(m[1]);
+    for (const list of raw.matchAll(/"workspacePaths"\s*:\s*\[([^\]]*)/g)) {
+      for (const item of (list[1] ?? '').matchAll(/"((?:[^"\\]|\\.)*)"/g)) push(item[1]);
     }
     return found.length ? found : null;
   },

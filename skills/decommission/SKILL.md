@@ -2,6 +2,7 @@
 name: decommission
 description: Move a finished nexus build's record into the repo's permanent record, archive its documents and keep its final report as the build's record, in one commit, then land the build on main. The user starts it as /nexus:decommission <build>.
 disable-model-invocation: true
+background: false
 argument-hint: <build>, a build whose last phase is closed (its finish gate approved), e.g. relay-rebuild
 allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/bin/nexus.mjs" *)
 ---

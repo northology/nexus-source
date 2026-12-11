@@ -51,6 +51,22 @@ export interface GeneratePlan { expected: Map<string, string>; writes: string[];
 
 /** Codex reads at most this many bytes of AGENTS.md (its project_doc_max_bytes default). */
 export const CODEX_DOC_MAX_BYTES = 32768;
+/** Antigravity caps each rule file at 24,000 bytes (its rules doc), truncating past the cap. */
+export const AGY_RULE_MAX_BYTES = 24000;
+
+/** Warnings for any generated Antigravity rule file past its 24,000-byte per-file cap. */
+export function agyCapWarnings(expected: Map<string, string>): string[] {
+  const n = (v: number) => v.toLocaleString('en-US');
+  const out: string[] = [];
+  for (const [file, text] of [...expected].sort(([a], [b]) => a.localeCompare(b))) {
+    if (!file.startsWith(`${AGENT_RULES_DIR}/${AGENT_RULES_PREFIX}`)) continue;
+    const bytes = Buffer.byteLength(text, 'utf8');
+    if (bytes > AGY_RULE_MAX_BYTES) {
+      out.push(`${file} is ${n(bytes)} bytes, over the ${n(AGY_RULE_MAX_BYTES)} bytes Antigravity reads per rule file: Antigravity truncates what comes after.`);
+    }
+  }
+  return out;
+}
 
 /** The warning for an AGENTS.md past Codex's cap, naming the three largest rules nexus put in it; null within it. */
 export function capWarning(text: string, rules: { source: string; bytes: number }[]): string | null {
@@ -304,6 +320,7 @@ export function planGenerate(root: string, harness: Harness = currentHarness()):
     const warning = agentsMdCap(root, section, g.rules);
     if (warning) plan.warnings.push(warning);
   }
+  if (harness === 'antigravity') plan.warnings.push(...agyCapWarnings(plan.expected));
   const target = ruleTarget(harness);
   for (const { dir, prefix } of [...(target ? [target] : []), { dir: HUBS_DIR, prefix: '' }]) {
     const abs = join(root, dir);

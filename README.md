@@ -79,7 +79,7 @@ harness's rule files.
 |---|---|---|---|
 | Claude Code | `plugins/nexus/` | supported | A `PreToolUse` hook. While a build is in progress, a hook that can't run refuses the write. |
 | Codex | `plugins/nexus-codex/` | supported (proven on codex-cli 0.162.0) | A `PreToolUse` hook, which Codex's own docs call "a useful guardrail, not a complete enforcement boundary". It runs only once you trust nexus's hooks in `/hooks`. Until then, and whenever the hook fails (any exit code, a timeout or unreadable output, on codex-cli 0.162.0), writes go through. |
-| Antigravity | `plugins/nexus-antigravity/` | supported (proven on agy 1.4.12) | A `PreToolUse` hook. Antigravity's docs say a failing hook is ignored; on agy 1.4.12 one blocked the write instead, and nexus answers with an explicit deny either way. If the plugin's hooks don't load, writes go through. There is no docs check after a write. |
+| Antigravity | `plugins/nexus-antigravity/` | supported (proven on agy 1.4.12) | A `PreToolUse` hook. When the hook fails (an error, non-zero exit, timeout or unreadable output), Antigravity fails open and writes go through (agy 1.5.25+); nexus refuses only with an explicit deny (exit 0). If the plugin's hooks don't load, writes go through. There is no docs check after a write. |
 
 `nexus doctor guard` starts by naming the harness its package was built for, with that harness's line from this table.
 "Proven" means a live session in that harness, at that version, installed the package, set a repo up, started a
@@ -114,7 +114,8 @@ build, and had the wall refuse a write to the record.
   yourself (below) when you work that way.
 - Start nexus's skills as `/nexus:plan`, `/nexus:init`, `/nexus:adhoc`, `/nexus:audit` and `/nexus:decommission`.
 - `nexus init` writes its block to `AGENTS.md`; `nexus docs generate` writes `.agents/rules/nexus-<rule>.md`, since
-  Antigravity reads that folder flat. Run `nexus docs check` yourself: there is no docs hook.
+  Antigravity reads that folder flat, and warns if a generated rule file passes Antigravity's 24,000-byte per-file cap.
+  Run `nexus docs check` yourself: there is no docs hook.
 
 **The cockpit**, in either: the agent starts `nexus serve` and gives you its address, `http://localhost:<port>`. If
 the harness's sandbox stops it from starting or staying up, start it yourself from a terminal in the repo:

@@ -6,7 +6,7 @@ import { RULES_END, RULES_START } from '../core/init/shared.ts';
 import type { InitAnswers } from '../core/init/answers.ts';
 import type { Fetcher } from '../core/init/obsidian.ts';
 import { runInit } from '../core/init/run.ts';
-import { applyGenerate, capWarning, expectedOutputs, planGenerate } from '../core/vault/generate.ts';
+import { agyCapWarnings, applyGenerate, capWarning, expectedOutputs, planGenerate } from '../core/vault/generate.ts';
 import { main, type CliIO } from '../scripts/cli.ts';
 import { readMarker } from '../core/vault/generated.ts';
 import { governanceInventory } from '../core/governance/inventory.ts';
@@ -265,5 +265,23 @@ describe("Codex's AGENTS.md cap", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe("Antigravity's per-file rule cap", () => {
+  it('is quiet at 24,000 bytes and warns past it', () => {
+    expect(agyCapWarnings(new Map([['.agents/rules/nexus-a.md', 'x'.repeat(24000)]]))).toEqual([]);
+    const warnings = agyCapWarnings(new Map([['.agents/rules/nexus-a.md', 'x'.repeat(24001)], ['docs/dev/context/shared.md', 'x'.repeat(30000)]]));
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('.agents/rules/nexus-a.md');
+    expect(warnings[0]).toContain('24,001 bytes');
+    expect(warnings[0]).toContain('24,000');
+  });
+  it('warns in the Antigravity plan when a generated rule passes 24,000 bytes', () => {
+    const root = vaultRepo({ ...RULES, 'docs/governance/rules/huge.md': note({ class: 'rule', component: 'shared', status: 'active', tier: 'always' }, `# A long rule\n\n${'word '.repeat(5000)}\n`) });
+    const warnings = planGenerate(root, 'antigravity').warnings;
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('.agents/rules/nexus-huge.md');
+    expect(planGenerate(root, 'claude-code').warnings).toEqual([]);
   });
 });

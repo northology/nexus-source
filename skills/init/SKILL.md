@@ -2,6 +2,7 @@
 name: init
 description: "Set a repo up with nexus, once: the docs/ vault and its registry, the shared Obsidian setup, and nexus enabled for the repo. The user starts it as /nexus:init from the repo's root, before any other setup."
 disable-model-invocation: true
+background: false
 argument-hint: "[repo root]; run it from the root of a new repo"
 allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/bin/nexus.mjs" *)
 ---
