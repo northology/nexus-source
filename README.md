@@ -17,8 +17,9 @@ nexus closes that loop inside the repository itself:
   decisions, open issues, and build records into a typed Markdown/Obsidian vault. Component navigation hubs and
   harness-specific rule files regenerate from one source of truth, so every new agent session — and every human
   teammate — starts oriented instead of reverse-engineering the codebase.
-- **Enforced guardrails:** A pre-write guard protects standing rules and build records while a build is active, so
-  agreements only change when you explicitly approve them.
+- **Enforced guardrails & full auditability:** A pre-write guard protects standing rules and build records while a
+  build is active, so agreements only change when you explicitly approve them. Every decision, guardrail, and record
+  lives in plain Git-committed Markdown and JSON with zero external SaaS or telemetry.
 
 ## Development process and self-maintaining graph
 
@@ -89,7 +90,8 @@ Built and tested primarily on Windows; macOS and Linux paths are supported. Obsi
 
 ## Install
 
-See [INSTALL.md](INSTALL.md) for complete setup, building from source, and workspace-scoped installs.
+See [INSTALL.md](INSTALL.md) for complete setup across all harnesses, building from source, and workspace-scoped
+installs.
 
 **Claude Code (recommended per repo via project scope):**
 
@@ -99,8 +101,9 @@ See [INSTALL.md](INSTALL.md) for complete setup, building from source, and works
 /plugin install nexus@nexus
 ```
 
-To build locally from this source repo instead of the private release marketplace, run `pnpm install && pnpm build`
-and add your local clone path as the marketplace (details in [INSTALL.md](INSTALL.md)).
+To install from a local source checkout instead of the public `northology/nexus` marketplace, run
+`pnpm install && pnpm build`, copy `dist/*` into `plugins/` (see [INSTALL.md](INSTALL.md)), and add your local clone
+path as the marketplace.
 
 ## Harnesses
 
