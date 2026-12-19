@@ -26,6 +26,8 @@ function repo(extra: Record<string, string> = {}): string {
     'docs/governance/builds/b.md': '# private record\n',
     'plugins/nexus/p.txt': 'built\n',
     'CLAUDE.md': '# private instructions\n',
+    'PRODUCT.md': '# private product brief\n',
+    'DESIGN.md': '# private design system\n',
     '.claude/settings.json': '{}\n',
     '.nexus/config.json': '{}\n',
     '.impeccable/design.json': '{}\n',

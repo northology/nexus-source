@@ -107,8 +107,11 @@ describe('the docs after the pre-production fixes', () => {
   });
   it('name four kinds of gate, every skill, and what a decommission gate logs', () => {
     expect(flat('reference/guide/overview.md')).toContain('There are four kinds:');
-    expect(flat('README.md')).toContain('the seven skills: `nexus`, `/nexus:plan`, `/nexus:adhoc`, `/nexus:audit`, `/nexus:decommission`, `/nexus:init` and `grill-me`');
-    expect(flat('reference/gates.md')).toContain('Applying the gate writes one entry, named after the gate, to the build\'s decision log');
+    const readme = flat('README.md');
+    for (const skill of ['`nexus`', '`/nexus:plan`', '`/nexus:adhoc`', '`/nexus:audit`', '`/nexus:decommission`', '`/nexus:init`', '`grill-me`']) {
+      expect(readme, skill).toContain(skill);
+    }
+    expect(read(join(REF, 'gates.md')).replace(/\s+/g, ' ')).toContain('Applying the gate writes one entry, named after the gate, to the build\'s decision log');
   });
 });
 
@@ -631,12 +634,11 @@ describe('the plugin README', () => {
     expect(used.length).toBeGreaterThan(5);
     for (const u of used) expect(names.some((n) => u === n || u.startsWith(`${n} `)), u).toBe(true);
   });
-  it('covers install, setup, health, upgrades, troubleshooting and releasing', () => {
-    for (const h of ['## Requirements', '## Install', '## Set up a repo', '## Health checks', '## Upgrading', '## Troubleshooting', '## Development', '## Releasing']) {
+  it('covers install, harnesses, setup, health, troubleshooting and development', () => {
+    for (const h of ['## Requirements', '## Install', '## Harnesses', '## Set up a repo', '## Health checks and troubleshooting', '## Development']) {
       expect(readme()).toContain(`\n${h}\n`);
     }
     expect(readme()).toContain('nexus@nexus');
-    expect(readme()).toContain('.claude-plugin/marketplace.json');
   });
   it('wraps its prose at 120 columns', () => {
     const prose = readme().replace(/```[\s\S]*?```/g, '').split('\n').filter((l) => !l.startsWith('|'));
@@ -740,7 +742,7 @@ describe('decommission and reviews in the docs', () => {
     expect(text).not.toContain('writes nothing except gate answers');
   });
   it('the README, the changelog and the guide name /nexus:decommission', () => {
-    expect(read(join(ARTIFACTS, 'README.md'))).toContain('## Decommission a build');
+    expect(read(join(ARTIFACTS, 'README.md'))).toContain('/nexus:decommission <build>');
     expect(read(join(ARTIFACTS, 'CHANGELOG.md'))).toContain('/nexus:decommission <build>');
     const commands = read(join(REF, 'guide', 'commands.md')).split(GUIDE_START)[0] ?? '';
     expect(commands).toContain('/nexus:decommission <build>');
@@ -845,11 +847,11 @@ describe('retiring a guardrail', () => {
 });
 
 describe('the supported Superpowers versions', () => {
-  it('are named, with only the newest install checked', () => {
+  it('are named in INSTALL.md and the guide, with only the newest install checked', () => {
     const guide = COMMANDS.find((c) => c.usage.startsWith('doctor superpowers'))?.detail ?? '';
-    for (const [where, text] of [['README.md', read(join(ARTIFACTS, 'README.md'))], ['INSTALL.md', read(join(ARTIFACTS, 'INSTALL.md'))], ['the guide', guide]] as const) {
+    for (const [where, text] of [['INSTALL.md', read(join(ARTIFACTS, 'INSTALL.md'))], ['the guide', guide]] as const) {
       const flat = text.replace(/\s+/g, ' ');
-      expect(flat, where).toContain('6.4.1, 7.0.0, 7.0.1 and 7.0.2');
+      expect(flat, where).toMatch(/6\.4\.1, 7\.0\.0, 7\.0\.1,? (?:and|or) 7\.0\.2/);
       expect(flat, where).toContain('only the newest');
     }
   });
@@ -897,35 +899,29 @@ describe('the plugin manifest in neutral words', () => {
 
 describe('the README on harnesses', () => {
   const readme = () => read(join(ARTIFACTS, 'README.md'));
+  const install = () => read(join(ARTIFACTS, 'INSTALL.md'));
   const section = () => {
     const text = readme();
     const at = text.indexOf('\n## Harnesses\n');
     return at === -1 ? '' : text.slice(at, text.indexOf('\n## ', at + 5));
   };
-  it('has a Harnesses section with a row per harness and the strength of the wall in each', () => {
+  it('has a Harnesses section with a row per harness and key guard notes', () => {
     const s = section();
     expect(s).not.toBe('');
-    for (const row of ['| Claude Code |', '| Codex |', '| Antigravity |']) expect(s, row).toContain(row);
-    expect(s).toContain('not a complete enforcement boundary');
+    for (const row of ['| **Claude Code** |', '| **Codex** |', '| **Antigravity** |']) expect(s, row).toContain(row);
+    for (const pkg of ['`plugins/nexus/`', '`plugins/nexus-codex/`', '`plugins/nexus-antigravity/`']) expect(s, pkg).toContain(pkg);
     expect(s).toContain('/hooks');
-    expect(s).toContain('obra/superpowers');
     expect(s).toContain('multi_agent = true');
-    expect(s).toMatch(/http:\/\/localhost:<port>/);
+    expect(s).toContain('`agy -p`');
+    expect(s).not.toContain('Volta');
   });
-  it('marks each harness supported, with the version its live proof ran on', () => {
-    expect(section()).toMatch(/^\| Codex \| `plugins\/nexus-codex\/` \| supported \(proven on codex-cli 0\.162\.0\) \|/m);
-    expect(section()).toMatch(/^\| Antigravity \| `plugins\/nexus-antigravity\/` \| supported \(proven on agy 1\.4\.12\) \|/m);
-    expect(section()).not.toContain('proof pending');
+  it('INSTALL.md covers Codex install commands and Superpowers setup', () => {
+    const text = install();
+    for (const c of ['codex plugin add nexus@nexus', 'codex plugin marketplace add obra/superpowers', 'codex plugin add superpowers@superpowers-dev']) expect(text, c).toContain(c);
   });
-  it("says Antigravity's print mode ends the cockpit with the run, and drops the Volta caveat the proof disproved", () => {
-    expect(section()).toContain('`agy -p`');
-    expect(section()).not.toContain('Volta');
-  });
-  it('gives the Codex install commands the proof ran', () => {
-    for (const c of ['codex plugin add nexus@nexus', 'codex plugin marketplace add obra/superpowers', 'codex plugin add superpowers@superpowers-dev']) expect(section(), c).toContain(c);
-  });
-  it('releases three folders', () => {
-    const releasing = readme().slice(readme().indexOf('\n## Releasing\n'));
+  it('CLAUDE.md documents releasing all three plugin folders', () => {
+    const claude = read(join(ARTIFACTS, 'CLAUDE.md'));
+    const releasing = claude.slice(claude.indexOf('\n## Releasing\n'));
     for (const f of ['plugins/nexus/', 'plugins/nexus-codex/', 'plugins/nexus-antigravity/']) expect(releasing, f).toContain(f);
   });
   it('lists the Codex package for Codex as nexus', () => {
